@@ -101,6 +101,11 @@
       flake = false;
     };
 
+    waydroid-nvidia-nix = {
+      url = "github:yigexuanmu/waydroid-nvidia-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     #Hyprland plugin repos
     #hyprland-plugins = {
     #  url = "github:hyprwm/hyprland-plugins";
