@@ -8,6 +8,7 @@
       ./dewm-m16-hardware.nix
       ./laptop-rog.nix
       ./packages
+      ./packages/utility/waydroid.nix
       #./nvidia.nix
       #./NAS.nix
       ./asus-thermal-target.nix
@@ -25,7 +26,7 @@
     enable = true;
     enable32Bit = true;
   };
-  hardware.nvidia.open = false;
+  hardware.nvidia.open = true;
   hardware.nvidia.package = lib.mkForce config.boot.kernelPackages.nvidiaPackages.latest;
   
   networking.hostName = "DewmM16-Nix"; # Define your hostname.
