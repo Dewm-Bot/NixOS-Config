@@ -35,7 +35,15 @@
         "vm.dirty_bytes" = 268435456;
         "vm.dirty_background_bytes" = 134217728;
         "vm.page-cluster" = 0;
+        "vm.vfs_cache_pressure" = 50;
     };
+
+    # XFS journal buffer and NVMe latency tuning
+    fileSystems."/".options = [ "logbufs=8" "logbsize=256k" ];
+
+    services.udev.extraRules = ''
+      ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="nvme[0-9]*n[0-9]*", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="adios"
+    '';
 
     hardware.nvidia.prime = {
        offload = {
@@ -53,63 +61,106 @@
 
     services.power-profiles-daemon.enable = false;
 
+    # Intel DPTF / thermal management (runs thermald --adaptive by default)
+    services.thermald.enable = true;
+
+    # Enable Intel HWP dynamic boost for faster single-thread / I/O-interactive ramp-up
+    systemd.tmpfiles.rules = [
+      "w /sys/devices/system/cpu/intel_pstate/hwp_dynamic_boost - - - - 1"
+    ];
+
+    # Hybrid P-core / E-core aware sched_ext scheduler (autopilot mode adapts without fighting asusd)
+    services.scx-loader = {
+      enable = true;
+      config = {
+        default_sched = "scx_lavd";
+        default_mode = "Auto";
+      };
+    };
+
+    # CPU power/frequency diagnostic tools (use standard linuxPackages so they stay cached in cache.nixos.org)
+    environment.systemPackages = [
+      pkgs.linuxPackages.turbostat
+      pkgs.linuxPackages.cpupower
+    ];
+
     hardware.nvidia.dynamicBoost.enable = true;
 
     boot.extraModprobeConfig = ''
         options snd-hda-intel power_save=0 power_save_controller=N
     '';
 
-    #Ugly solution to give AsusCTL / AsusD PPD "Support"
-services.tuned = {
-    enable = true;
-    ppdSupport = true;
-    settings.profile_dirs = "/etc/tuned/";
+    # Proxy PPD requests through tuned to asusd without applying stock tuned CPU/ACPI/audio plugins
+    services.tuned = {
+      enable = true;
+      ppdSupport = true;
+      # Do NOT override settings.profile_dirs — NixOS defaults it to /etc/tuned/profiles
+      # where services.tuned.profiles.* are generated.
 
-    profiles = {
-      "throughput-performance" = {
-        main = { summary = "ASUS Performance Proxy"; };
-        script = {
-          script = "${pkgs.writeShellScript "asus-perf.sh" ''
-            if [ "$1" = "start" ]; then
-              export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket
-              ${pkgs.asusctl}/bin/asusctl profile set Performance
-            fi
-          ''}";
-        };
-      };
-
-      "balanced" = {
-        main = { summary = "ASUS Balanced Proxy"; };
-        script = {
-          script = "${pkgs.writeShellScript "asus-bal.sh" ''
-            if [ "$1" = "start" ]; then
-              export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket
-              ${pkgs.asusctl}/bin/asusctl profile set Balanced
-            fi
-          ''}";
-        };
-      };
-
-      "powersave" = {
-        main = { summary = "ASUS Quiet Proxy"; };
-        script = {
-          script = "${pkgs.writeShellScript "asus-quiet.sh" ''
-            if [ "$1" = "start" ]; then
-              export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket
-              ${pkgs.asusctl}/bin/asusctl profile set Quiet
-            fi
-          ''}";
-        };
-      };
-    };
-
-    ppdSettings = {
       profiles = {
-        performance = "throughput-performance";
-        balanced    = "balanced";
-        power-saver = "powersave";
+        "asus-performance" = {
+          main = { summary = "ASUS Performance Proxy"; };
+          script = {
+            script = "${pkgs.writeShellScript "asus-perf.sh" ''
+              if [ "$1" = "start" ]; then
+                export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket
+                ${pkgs.asusctl}/bin/asusctl profile set Performance
+              fi
+            ''}";
+          };
+        };
+
+        "asus-balanced" = {
+          main = { summary = "ASUS Balanced Proxy"; };
+          script = {
+            script = "${pkgs.writeShellScript "asus-bal.sh" ''
+              if [ "$1" = "start" ]; then
+                export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket
+                ${pkgs.asusctl}/bin/asusctl profile set Balanced
+              fi
+            ''}";
+          };
+        };
+
+        "asus-quiet" = {
+          main = { summary = "ASUS Quiet Proxy"; };
+          script = {
+            script = "${pkgs.writeShellScript "asus-quiet.sh" ''
+              if [ "$1" = "start" ]; then
+                export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket
+                ${pkgs.asusctl}/bin/asusctl profile set Quiet
+              fi
+            ''}";
+          };
+        };
+      };
+
+      recommend = {
+        "asus-balanced" = { };
+      };
+
+      ppdSettings = {
+        main = {
+          default = "balanced";
+          # Let asusd own AC/battery profile switching so tuned-ppd does not race
+          # with asusd or fall back to stock balanced-battery on unplug.
+          battery_detection = false;
+        };
+        profiles = {
+          performance = "asus-performance";
+          balanced    = "asus-balanced";
+          power-saver = "asus-quiet";
+        };
+        battery = {
+          balanced = "asus-balanced";
+        };
       };
     };
+
+  # Ensure asusd is on D-Bus before tuned or tuned-ppd run asusctl proxy scripts.
+  # Acyclic order: nvidia-powerd -> asusd -> tuned -> tuned-ppd -> nvidia-powerd-refresh
+  systemd.services.tuned = {
+    after = [ "asusd.service" ];
   };
 
   systemd.services.tuned-ppd = {
