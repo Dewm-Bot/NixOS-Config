@@ -6,20 +6,12 @@ let
     withBrowser = true;
   };
 
-  # Workaround for upstream llama.cpp webui build: writeBrandFavicons() copies
-  # read-only SVGs from /nix/store into static/ and then fails with EACCES on
-  # the second invocation (pwa-assets-dark.config.ts).
-  # Also unpack any unextracted codeload tarballs in node_modules (e.g. llama-brand
-  # in OpenSenseNova/llama.cpp, where importNpmLock fetched the URL as a raw file).
+  # Workaround for upstream llama.cpp webui build: unpack any unextracted
+  # codeload tarballs in node_modules (e.g. llama-brand in OpenSenseNova/llama.cpp,
+  # where importNpmLock fetched the URL as a raw file).
+  # (The old brand-favicons.ts chmod patch was dropped: upstream now does it.)
   patchWebui = pkg: pkg.overrideAttrs (old: {
     webui = old.webui.overrideAttrs (oldWebui: {
-      postPatch = (oldWebui.postPatch or "") + ''
-        substituteInPlace scripts/brand-favicons.ts \
-          --replace-fail "import { copyFileSync, mkdirSync } from 'node:fs';" \
-                         "import { chmodSync, copyFileSync, mkdirSync } from 'node:fs';" \
-          --replace-fail "copyFileSync(require.resolve(specifier), resolve(outDir, fileName));" \
-                         "const dest = resolve(outDir, fileName); copyFileSync(require.resolve(specifier), dest); chmodSync(dest, 0o644);"
-      '';
       postConfigure = (oldWebui.postConfigure or "") + ''
         if [ -L node_modules/llama-brand ] && [ -f node_modules/llama-brand ]; then
           tarball=$(readlink -f node_modules/llama-brand)
@@ -39,27 +31,17 @@ let
       with open("src/models/sensenova-loop.cpp", "r") as f:
           code = f.read()
 
+      # Anchor matches upstream sensenova-loop @ ddf2883 (which dropped the
+      # ".mhc.*" key fallbacks; new_hparams below re-adds them).
       old_hparams = """    ml.get_key(LLM_KV_LOOP_START, hparams.loop_start);
           ml.get_key(LLM_KV_LOOP_END,   hparams.loop_end);
           ml.get_key(LLM_KV_LOOP_COUNT, hparams.loop_count);
-          if (!ml.get_key(ml.arch_name + ".mhc.start", hparams.mhc_start, false)) {
-              ml.get_key(LLM_KV_HYPER_CONNECTION_START, hparams.mhc_start);
-          }
-          if (!ml.get_key(ml.arch_name + ".mhc.end", hparams.mhc_end, false)) {
-              ml.get_key(LLM_KV_HYPER_CONNECTION_END, hparams.mhc_end);
-          }
-          if (!ml.get_key(ml.arch_name + ".mhc.streams", hparams.dsv4_hc_mult, false)) {
-              ml.get_key(LLM_KV_HYPER_CONNECTION_COUNT, hparams.dsv4_hc_mult);
-          }
-          if (!ml.get_key(ml.arch_name + ".mhc.iterations", hparams.dsv4_hc_sinkhorn_iters, false)) {
-              ml.get_key(LLM_KV_HYPER_CONNECTION_SINKHORN_ITERATIONS, hparams.dsv4_hc_sinkhorn_iters);
-          }
-          if (!ml.get_key(ml.arch_name + ".mhc.pre_scale", hparams.mhc_pre_scale, false)) {
-              ml.get_key(LLM_KV_HYPER_CONNECTION_PRE_SCALE, hparams.mhc_pre_scale);
-          }
-          if (!ml.get_key(ml.arch_name + ".mhc.fixed_identity", hparams.mhc_fixed_identity, false)) {
-              ml.get_key(LLM_KV_HYPER_CONNECTION_FIXED_IDENTITY, hparams.mhc_fixed_identity);
-          }"""
+          ml.get_key(LLM_KV_HYPER_CONNECTION_START,               hparams.mhc_start);
+          ml.get_key(LLM_KV_HYPER_CONNECTION_END,                 hparams.mhc_end);
+          ml.get_key(LLM_KV_HYPER_CONNECTION_COUNT,               hparams.dsv4_hc_mult);
+          ml.get_key(LLM_KV_HYPER_CONNECTION_SINKHORN_ITERATIONS, hparams.dsv4_hc_sinkhorn_iters);
+          ml.get_key(LLM_KV_HYPER_CONNECTION_PRE_SCALE,           hparams.mhc_pre_scale);
+          ml.get_key(LLM_KV_HYPER_CONNECTION_FIXED_IDENTITY,      hparams.mhc_fixed_identity);"""
 
       new_hparams = """    if (!ml.get_key(ml.arch_name + ".mhc.streams", hparams.dsv4_hc_mult, false)) {
               ml.get_key(LLM_KV_HYPER_CONNECTION_COUNT, hparams.dsv4_hc_mult);
@@ -148,6 +130,20 @@ let
       )
       with open("src/llama-arch.cpp", "w") as f:
           f.write(arch_code)
+
+      # The patched hparams code calls the string-keyed get_key<T>() overload,
+      # which upstream only instantiates implicitly (and gets inlined away),
+      # leaving e.g. get_key<bool>(const std::string &, ...) undefined at link time.
+      with open("src/llama-model-loader.cpp", "r") as f:
+          loader_code = f.read()
+      anchor = "    template bool llama_model_loader::get_key<std::string>(enum llm_kv kid, std::string & result, bool required);\n"
+      assert anchor in loader_code, "get_key instantiation anchor not found"
+      loader_code = loader_code.replace(anchor, anchor + "".join(
+          f"    template bool llama_model_loader::get_key<{t}>(const std::string & key, {t} & result, bool required);\n"
+          for t in ("bool", "float", "uint32_t")
+      ), 1)
+      with open("src/llama-model-loader.cpp", "w") as f:
+          f.write(loader_code)
       EOF
     '';
   });

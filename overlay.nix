@@ -19,8 +19,12 @@
         dontCargoUseSystemLibs = true;
       });
 
-      manga-tui = prev.manga-tui.overrideAttrs (_old: {
+      manga-tui = prev.manga-tui.overrideAttrs (old: {
         dontCargoUseSystemLibs = true;
+        # Flaky in the sandbox (races on creating the error-log dir: "File exists")
+        checkFlags = (old.checkFlags or [ ]) ++ [
+          "--skip=view::pages::reader::test::it_searches_chapter_and_sends_error_event"
+        ];
       });
 
       ashell = prev.ashell.overrideAttrs (_old: {
