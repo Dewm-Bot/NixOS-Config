@@ -17,8 +17,9 @@ fi
 # --- BUILD PHASE ---
 echo "Building and switching to new NixOS configuration..."
 nixos-rebuild boot --flake /etc/nixos/#DewmM16-Nix \
-  --option substituters "https://cache.nixos.org https://nyx-cache.chaotic.cx/ https://nix-citizen.cachix.org https://nix-gaming.cachix.org https://hyprland.cachix.org https://wvhulle.cachix.org" \
+  --option substituters "https://cache.nixos.org https://nyx-cache.chaotic.cx/ https://nix-citizen.cachix.org https://nix-gaming.cachix.org https://wvhulle.cachix.org" \
   --option connect-timeout 5 \
+  --accept-flake-config \
   --log-format internal-json -v "$@" |& $NOM_BIN --json
 
 

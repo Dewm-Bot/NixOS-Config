@@ -43,6 +43,16 @@
   
   services.fstrim.enable = true;
 
+  #Configure WIFI for performance
+  networking.networkmanager.wifi.powersave = false;
+  networking.networkmanager.wifi.scanRandMacAddress = false;
+
+  boot.extraModprobeConfig = ''
+  options iwlwifi power_save=0
+  options iwlmvm power_scheme=1
+  options iwlwifi 11n_disable=8
+  '';
+
 
   #I have no idea why I need to put this here:
   nixpkgs.config.nvidia.acceptLicense = true;

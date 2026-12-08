@@ -42,9 +42,6 @@
     options v4l2loopback devices=1 video_nr=10 card_label="OBS Virtual Camera" exclusive_caps=1
   '';
 
-  # Polkit is often required for OBS to successfully start the virtual device
-  security.polkit.enable = true;
-
   # Kernel modules (v4l2 loopback, USB webcam driver, and audio-over-usb)
   boot.kernelModules = [
     "uvcvideo"         # USB Video Class driver (common USB capture devices)
