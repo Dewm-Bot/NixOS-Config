@@ -32,7 +32,6 @@
          "AMD_VULKAN_ICD" = "RADV";
          # Force VAAPI to use the Mesa driver
          "LIBVA_DRIVER_NAME" = "radeonsi";
-         "LIBVA_DRIVERS_PATH" = "/run/opengl-driver/lib/dri";
      };
 
     environment.systemPackages = with pkgs; [
