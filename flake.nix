@@ -33,6 +33,9 @@
 
     llama-cpp.url = "github:ggml-org/llama.cpp";
     llama-cpp.inputs.nixpkgs.follows = "nixpkgs";
+
+    llama-loop.url = "github:blueswhen/llama.cpp/sensenova-loop";
+    llama-loop.inputs.nixpkgs.follows = "nixpkgs";
     
     prism.url = "github:PrismML-Eng/llama.cpp";
     prism.inputs.nixpkgs.follows = "nixpkgs";
@@ -133,6 +136,7 @@
     nix-gaming,
     prefixer,
     llama-cpp,
+    llama-loop,
     hermes-agent,
     kernel-anvil,
     prism,
