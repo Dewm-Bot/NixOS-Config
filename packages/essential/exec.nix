@@ -63,6 +63,8 @@
       libraries = lib.mkForce (with pkgs; [
         gtk3
         webkitgtk_6_0
+        webkitgtk_4_1
+        libsoup_3
         libepoxy
         #cxxtools
         sdl3

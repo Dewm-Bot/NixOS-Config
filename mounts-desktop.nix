@@ -13,33 +13,38 @@ fileSystems."/run/media/Meiko" = {
 
   fileSystems."/run/media/Linux" = {
     device = "UUID=7A14A0D714A09821";
-    fsType = "ntfs-3g";
+    fsType = "ntfs3";
+    noCheck = true;
     options = [
-      "uid=1000"
-      "gid=1000"
-      "windows_names"
-      "ignore_cases"
       "rw"
-      "user"
-      "exec"
+      "uid=1000"
+      "gid=100"
       "umask=000"
+      "iocharset=utf8"
+      "windows_names"
+      "nocase"
+      "prealloc"
+      "noatime"
+      "exec"
+      "nofail"
     ];
   };
 
   fileSystems."/run/media/Lighthouse" = {
     device = "UUID=01D85C55AD7919C0";
-    fsType = "ntfs-3g";
+    fsType = "ntfs3";
+    noCheck = true;
     options = [
-      "uid=1000"
-      "gid=1000"
-      "defaults"
-      "windows_names"
-      "noatime"
-      "nodiratime"
-      "users"
-      "exec"
       "rw"
+      "uid=1000"
+      "gid=100"
       "umask=000"
+      "iocharset=utf8"
+      "windows_names"
+      "prealloc"
+      "noatime"
+      "exec"
+      "nofail"
     ];
   };
 
@@ -59,18 +64,20 @@ fileSystems."/run/media/Meiko" = {
 
   fileSystems."/run/media/Korekushon" = {
     device = "UUID=768EB6868EB63F05";
-    fsType = "ntfs-3g";
+    fsType = "ntfs3";
+    noCheck = true;
     options = [
-      "uid=1000"
-      "gid=1000"
-      "defaults"
-      "windows_names"
-      "ignore_cases"
       "rw"
-      "noatime"
-      "user"
-      "exec"
+      "uid=1000"
+      "gid=100"
       "umask=000"
+      "iocharset=utf8"
+      "windows_names"
+      "nocase"
+      "prealloc"
+      "noatime"
+      "exec"
+      "nofail"
     ];
   };
 
@@ -90,16 +97,20 @@ fileSystems."/run/media/Meiko" = {
 
   fileSystems."/run/media/Azami" = {
     device = "UUID=D87876357876128C";
-    fsType = "ntfs-3g";
+    fsType = "ntfs3";
+    noCheck = true;
     options = [
-      "uid=1000"
-      "gid=1000"
-      "windows_names"
-      "ignore_cases"
       "rw"
-      "user"
-      "exec"
+      "uid=1000"
+      "gid=100"
       "umask=000"
+      "iocharset=utf8"
+      "windows_names"
+      "nocase"
+      "prealloc"
+      "noatime"
+      "exec"
+      "nofail"
     ];
   };
 }

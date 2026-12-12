@@ -1,13 +1,7 @@
-{ config, pkgs, inputs, ... }:
+{ config, pkgs, ... }:
 {
-
-
-    # The Hyprland flake no longer ships a NixOS module; use the nixpkgs
-    # module and point it at the upstream flake's packages instead.
     programs.hyprland = {
         enable = true;
-        package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
-        portalPackage = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
         xwayland.enable = true;
         withUWSM = true;
     };
