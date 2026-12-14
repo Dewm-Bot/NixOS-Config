@@ -13,7 +13,7 @@ fileSystems."/run/media/Meiko" = {
 
   fileSystems."/run/media/Linux" = {
     device = "UUID=7A14A0D714A09821";
-    fsType = "ntfs3";
+    fsType = "ntfs";
     noCheck = true;
     options = [
       "rw"
@@ -23,7 +23,6 @@ fileSystems."/run/media/Meiko" = {
       "iocharset=utf8"
       "windows_names"
       "nocase"
-      "prealloc"
       "noatime"
       "exec"
       "nofail"
@@ -32,7 +31,7 @@ fileSystems."/run/media/Meiko" = {
 
   fileSystems."/run/media/Lighthouse" = {
     device = "UUID=01D85C55AD7919C0";
-    fsType = "ntfs3";
+    fsType = "ntfs";
     noCheck = true;
     options = [
       "rw"
@@ -41,7 +40,6 @@ fileSystems."/run/media/Meiko" = {
       "umask=000"
       "iocharset=utf8"
       "windows_names"
-      "prealloc"
       "noatime"
       "exec"
       "nofail"
@@ -64,7 +62,7 @@ fileSystems."/run/media/Meiko" = {
 
   fileSystems."/run/media/Korekushon" = {
     device = "UUID=768EB6868EB63F05";
-    fsType = "ntfs3";
+    fsType = "ntfs";
     noCheck = true;
     options = [
       "rw"
@@ -74,7 +72,6 @@ fileSystems."/run/media/Meiko" = {
       "iocharset=utf8"
       "windows_names"
       "nocase"
-      "prealloc"
       "noatime"
       "exec"
       "nofail"
@@ -97,7 +94,7 @@ fileSystems."/run/media/Meiko" = {
 
   fileSystems."/run/media/Azami" = {
     device = "UUID=D87876357876128C";
-    fsType = "ntfs3";
+    fsType = "ntfs";
     noCheck = true;
     options = [
       "rw"
@@ -107,7 +104,6 @@ fileSystems."/run/media/Meiko" = {
       "iocharset=utf8"
       "windows_names"
       "nocase"
-      "prealloc"
       "noatime"
       "exec"
       "nofail"
