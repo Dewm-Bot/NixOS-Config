@@ -63,7 +63,9 @@
       libraries = lib.mkForce (with pkgs; [
         gtk3
         webkitgtk_6_0
-	libepoxy
+        webkitgtk_4_1
+        libsoup_3
+        libepoxy
         #cxxtools
         sdl3
         sdl3-ttf
@@ -133,7 +135,6 @@
         gst_all_1.gst-plugins-base
         gst_all_1.gst-plugins-ugly
         gst_all_1.gstreamer
-        #gtk2
         harfbuzz
         icu
         keyutils.lib

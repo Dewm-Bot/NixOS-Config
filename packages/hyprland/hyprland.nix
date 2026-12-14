@@ -1,9 +1,5 @@
-{ config, pkgs, inputs, ... }:
+{ config, pkgs, ... }:
 {
-
-
-     imports = [inputs.hyprland.nixosModules.default]; #Use Upstream Hyprland
-
     programs.hyprland = {
         enable = true;
         xwayland.enable = true;

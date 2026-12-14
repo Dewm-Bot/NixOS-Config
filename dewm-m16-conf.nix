@@ -8,6 +8,7 @@
       ./dewm-m16-hardware.nix
       ./laptop-rog.nix
       ./packages
+      ./packages/utility/waydroid.nix
       #./nvidia.nix
       #./NAS.nix
       ./asus-thermal-target.nix
@@ -25,7 +26,7 @@
     enable = true;
     enable32Bit = true;
   };
-  hardware.nvidia.open = false;
+  hardware.nvidia.open = true;
   hardware.nvidia.package = lib.mkForce config.boot.kernelPackages.nvidiaPackages.latest;
   
   networking.hostName = "DewmM16-Nix"; # Define your hostname.
@@ -41,6 +42,16 @@
   ];
   
   services.fstrim.enable = true;
+
+  #Configure WIFI for performance
+  networking.networkmanager.wifi.powersave = false;
+  networking.networkmanager.wifi.scanRandMacAddress = false;
+
+  boot.extraModprobeConfig = ''
+  options iwlwifi power_save=0
+  options iwlmvm power_scheme=1
+  options iwlwifi 11n_disable=8
+  '';
 
 
   #I have no idea why I need to put this here:

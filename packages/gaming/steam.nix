@@ -41,7 +41,6 @@
 
     environment.systemPackages = with pkgs; [
         steamtinkerlaunch
-        gamemode
         libxcb
         #steamcmd
         protonplus
@@ -60,10 +59,31 @@
         extest
     ];
 
+    programs.gamemode = {
+        enable = true;
+        enableRenice = true;
+        settings = {
+            general = {
+                renice = 10;
+                ioprio = 0;
+                inhibit_screensaver = 1;
+                # Prevent GameMode from flipping governor back to powersave based on iGPU RAPL readings
+                igpu_power_threshold = -1;
+            };
+            cpu = {
+                # Let scx_lavd handle hybrid P-core / E-core placement instead of hard-pinning
+                park_cores = "no";
+                pin_cores = "no";
+            };
+        };
+    };
+
+    users.users.dewm.extraGroups = [ "gamemode" ];
+
     programs.gamescope =
     {
         enable = true;
-        capSysNice = false;
+        capSysNice = true;
     };
 
 

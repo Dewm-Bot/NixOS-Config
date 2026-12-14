@@ -32,10 +32,6 @@
     # Enable CUPS to print documents.
     services.printing.enable = true;
 
-    boot.kernel.sysctl = {
-        "vm.swappiness" = 100;
-    };
-
     boot.supportedFilesystems = [ "xfs" "f2fs" "zfs" ];
     networking.hostId = "f04b429c";
     boot.zfs.forceImportRoot = false;
@@ -43,10 +39,12 @@
     services.fstrim.enable = true;
 
     boot.kernel.sysctl = {
-        "net.core.default_qdisc" = "fq";
+        "net.core.default_qdisc" = "cake";
         "net.ipv4.tcp_congestion_control" = "bbr";
         "vm.max_map_count" = 2147483642;
         "fs.file-max" = 524288;
+        "vm.swappiness" = 100;
+        
     };
 
     nix.settings = {

@@ -15,7 +15,7 @@
 
 
     # Not sure if all these dependencies are necessary or not
-    xdg-desktop-portal-hyprland
+    #xdg-desktop-portal-hyprland # Provided by programs.hyprland.portalPackage (flake version)
     #xdg-desktop-portal-gtk
     hyprpicker
     hypridle
